@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+import yt_dlp
 
 app = FastAPI(title="Vita Downloader API")
 
@@ -12,12 +13,31 @@ def home():
 
 @app.get("/download")
 def download(url: str):
-    return {
-        "title": "Sample Video",
-        "thumbnail": "https://via.placeholder.com/600",
-        "videoUrl": url,
-        "platform": "Unknown",
-        "duration": "00:00",
-        "quality": "720p",
-        "size": "0MB"
-    }
+
+    try:
+
+        ydl_opts = {
+            "quiet": True,
+            "skip_download": True
+        }
+
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+
+            info = ydl.extract_info(url, download=False)
+
+            return {
+                "title": info.get("title"),
+                "thumbnail": info.get("thumbnail"),
+                "videoUrl": info.get("webpage_url"),
+                "platform": info.get("extractor"),
+                "duration": info.get("duration"),
+                "quality": "Best",
+                "size": "Unknown"
+            }
+
+    except Exception as e:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
