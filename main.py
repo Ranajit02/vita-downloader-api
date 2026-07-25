@@ -25,14 +25,34 @@ def download(url: str):
 
             info = ydl.extract_info(url, download=False)
 
+            video_url = ""
+
+            if "url" in info:
+                video_url = info["url"]
+
+            elif "formats" in info:
+
+                formats = info["formats"]
+
+                if formats:
+                    video_url = formats[-1].get("url", "")
+
             return {
+
                 "title": info.get("title"),
+
                 "thumbnail": info.get("thumbnail"),
-                "videoUrl": info.get("webpage_url"),
+
+                "videoUrl": video_url,
+
                 "platform": info.get("extractor"),
+
                 "duration": info.get("duration"),
+
                 "quality": "Best",
+
                 "size": "Unknown"
+
             }
 
     except Exception as e:
